@@ -51,6 +51,36 @@ Aplicação de carteira digital com autenticação biométrica e gerenciamento d
 
 **Benefícios**: App mais confiável, seguro e com melhor UX mesmo com dados inválidos da API.
 
+## 📊 Sistema de Analytics e Traceabilidade
+
+### ✅ **Requisito Atendido: Traceabilidade Completa para Transações Monetárias**
+
+O sistema implementa rastreamento local completo que atende ao requisito de **full traceability** para o Product Team confirmar a funcionalidade do app.
+
+#### **🎯 Rastreamento de Transações Monetárias**
+- **ID único** de cada transação
+- **Tipo** (crédito/débito) e **valor**
+- **Status** (completa, pendente, falha)
+- **Saldo antes e depois** da transação
+- **Tempo de processamento**
+- **Contexto completo** (conta, descrição, moeda)
+- **Rastreamento de erros** com códigos e mensagens
+
+#### **🔍 Dados Rastreados para o Product Team**
+1. **Transações**: Valor, tipo, status, tempo de processamento
+2. **Performance**: Tempo de carregamento de telas e APIs
+3. **Erros**: Contexto completo, stack traces, ações do usuário
+4. **Navegação**: Fluxo do usuário entre telas
+5. **Autenticação**: Tentativas de login, configuração de PIN/biometria
+6. **Metadados**: Versão do app, plataforma, dispositivo
+
+#### **📱 Dashboard de Analytics**
+- **Resumo Geral**: Total de eventos, transações, erros
+- **Transações**: Lista detalhada de todas as transações rastreadas
+- **Erros**: Log de erros com contexto completo
+- **Exportação**: Dados em formato JSON para análise externa
+- **Limpeza**: Remoção automática de eventos antigos
+
 ## 🛠️ Configuração
 
 ```bash
@@ -79,11 +109,15 @@ RPWallet/
     │   ├── api.ts                   # API com validações
     │   ├── authService.ts           # Autenticação
     │   ├── languageService.ts       # Serviço de linguagem
+    │   ├── analyticsService.ts      # Sistema de analytics
+    │   ├── analyticsConfig.ts       # Configuração analytics
     │   └── validation/              # Sistema de validações
     │       ├── index.ts             # Exportações
     │       ├── validationService.ts # Validações básicas
     │       ├── errorHandlingService.ts # Tratamento de erros
     │       └── dataValidationSchemas.ts # Schemas de validação
+    └── components/
+        └── AnalyticsDashboard.tsx   # Dashboard de analytics
 ```
 
 ## 🔧 Tecnologias
@@ -93,6 +127,7 @@ RPWallet/
 - **Módulos Nativos**: Kotlin (Android) + Swift (iOS)
 - **Bridge Communication**: React Native ↔ Native
 - **Sistema de Validação**: Validações robustas para confiabilidade
+- **Sistema de Analytics**: Rastreamento local completo para transações monetárias
 
 ## 🔄 Compatibilidade
 
@@ -107,5 +142,4 @@ RPWallet/
 - Atualizações em tempo real
 - Suporte offline
 - Notificações push
-- Analytics
 - Validações mais avançadas (CPF, CNPJ, etc.)

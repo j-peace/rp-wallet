@@ -15,6 +15,7 @@ import { Balance, User, Transaction } from '../types';
 import { authService } from '../services/authService';
 import { apiService } from '../services/api';
 import { languageService, LanguageInfo } from '../services/languageService';
+import { analyticsService } from '../services/analyticsService';
 
 type NavigationProp = StackNavigationProp<RootStackParamList, 'Balance'>;
 
@@ -28,6 +29,11 @@ const BalanceScreen = () => {
 
   useEffect(() => {
     loadData();
+    // Rastreia navegação para a tela de saldo
+    analyticsService.trackNavigation({
+      toScreen: 'Balance',
+      navigationMethod: 'button',
+    });
   }, []);
 
   const loadData = async () => {

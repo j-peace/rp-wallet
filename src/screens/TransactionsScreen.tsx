@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { apiService } from '../services/api';
 import { Transaction, RootStackParamList } from '../types';
+import { apiService } from '../services/api';
+import { analyticsService } from '../services/analyticsService';
 
 type NavigationProp = StackNavigationProp<RootStackParamList, 'Transactions'>;
 
@@ -14,14 +15,42 @@ const TransactionsScreen = () => {
 
   useEffect(() => {
     loadTransactions();
+    
+    // Rastreia navegação para a tela de transações
+    analyticsService.trackNavigation({
+      toScreen: 'Transactions',
+      navigationMethod: 'button',
+    });
   }, []);
 
   const loadTransactions = async () => {
     try {
       const data = await apiService.getTransactions();
       setTransactions(data);
+      
+      // Rastreia transações carregadas
+      data.forEach((transaction: Transaction) => {
+        analyticsService.trackTransaction({
+          transactionId: transaction.id,
+          transactionType: transaction.type,
+          amount: transaction.amount,
+          currency: transaction.currency,
+          status: transaction.status,
+          description: transaction.description,
+          accountNumber: 'ACC123456789', // Exemplo
+        });
+      });
     } catch (error) {
       console.error('Erro ao carregar transações:', error);
+      
+      // Rastreia erro no carregamento
+      analyticsService.trackError({
+        errorType: 'api',
+        errorCode: 'TRANSACTIONS_LOAD_ERROR',
+        errorMessage: 'Erro ao carregar transações',
+        screenName: 'Transactions',
+        userAction: 'load_transactions',
+      });
     } finally {
       setLoading(false);
     }
@@ -30,7 +59,17 @@ const TransactionsScreen = () => {
   const renderTransaction = ({ item }: { item: Transaction }) => (
     <TouchableOpacity
       style={styles.transactionItem}
-      onPress={() => navigation.navigate('TransactionDetail', { transactionId: item.id })}
+      onPress={() => {
+        // Rastreia seleção de transação
+        analyticsService.trackCustomEvent('transaction_selected', {
+          transactionId: item.id,
+          transactionType: item.type,
+          amount: item.amount,
+          currency: item.currency,
+        });
+        
+        navigation.navigate('TransactionDetail', { transactionId: item.id });
+      }}
     >
       <View style={styles.transactionHeader}>
         <Text style={styles.transactionType}>{item.type}</Text>
@@ -110,7 +149,6 @@ const styles = StyleSheet.create({
   status: {
     fontSize: 12,
     fontWeight: 'bold',
-    textTransform: 'capitalize',
   },
 });
 
