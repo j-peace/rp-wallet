@@ -1,44 +1,87 @@
-# RP Wallet - Sistema de Carteira Digital
+# RPWallet - Carteira Digital React Native
 
-Sistema de carteira digital em React Native com autenticação segura.
+Aplicação de carteira digital com autenticação biométrica e gerenciamento de transações.
 
-## Funcionalidades
+## 🚀 Funcionalidades
 
-- **Carteira**: Saldo, transações e detalhes
-- **Autenticação**: PIN + Biometria (fingerprint/FaceID)
-- **Segurança**: KeyStore/Keychain para armazenamento seguro
+- **Autenticação Segura**: PIN + biometria
+- **Gerenciamento de Carteira**: Saldo e histórico de transações
+- **Detalhes de Transações**: Informações completas para record-keeping
+- **Cross-Platform**: iOS e Android
+- **Módulos Nativos**: Integração com funcionalidades do dispositivo
 
-## Autenticação
+## 📱 Implementação da Tela Inicial
 
-**Requisito atendido**: PIN obrigatório na primeira execução, vinculado à biometria. Login subsequente requer autenticação biométrica.
+### Estrutura tela
+✅ **Saldo da Carteira**: Exibição em tempo real  
+✅ **Lista de Transações**: Transações recentes  
+✅ **Idioma do Dispositivo**: Módulo nativo de linguagem  
+✅ **Cross-Platform**: Funcionalidade iOS e Android  
 
-**Implementação**:
-- `PinSetupScreen.tsx` - Setup do PIN
-- `BiometricAuthScreen.tsx` - Integração biometria
-- `ProtectedRoute.tsx` - Rotas protegidas
-- `authService.ts` - Gerenciamento de auth
+### Implementação Técnica
 
-## Instalação
+**Módulo Nativo de Linguagem**: Implementado em Kotlin para Android e Swift para iOS, retornando idioma e país do dispositivo.
+
+**Integração React Native**: Serviço TypeScript que se comunica com os módulos nativos através da ponte React Native.
+
+**Componente da Tela Inicial**: BalanceScreen que carrega e exibe informações de idioma, saldo e transações usando React hooks.
+
+## 💳 Detalhes das Transações
+
+### Estrutura tela
+✅ **Transaction Details**: Permite ao usuário visualizar detalhes de cada transação, incluindo informações relevantes para record-keeping preciso (ex: cartão de crédito usado na transação).
+
+### Informações Exibidas
+- **Dados Básicos**: Tipo, valor, status, descrição, data/hora
+- **Informações Financeiras**: Taxas aplicadas, moeda
+- **Contas Envolvidas**: Origem e destino com números de conta
+- **Cartão de Crédito**: Marca e últimos 4 dígitos (mascarados)
+- **Navegação**: Toque na transação → Tela de detalhes completa
+
+## 🛠️ Configuração
 
 ```bash
+git clone <repository-url>
 cd RPWallet
-yarn install
-npx react-native run-android  # ou run-ios
+npm install
+cd ios && pod install && cd ..
+npm run android  # ou npm run ios
 ```
 
-## Estrutura
+## 📊 Estrutura
 
 ```
-src/
-├── screens/          # Telas da aplicação
-├── components/       # Componentes reutilizáveis
-├── services/         # Serviços (API, Auth)
-└── types/           # Definições TypeScript
+RPWallet/
+├── android/app/src/main/java/com/rpwallet/
+│   ├── LanguageModule.kt      # Módulo nativo Android
+│   └── LanguagePackage.kt     # Registro do módulo
+├── ios/RPWallet/
+│   ├── LanguageModule.h       # Módulo nativo iOS
+│   └── LanguageModule.m       # Implementação iOS
+└── src/
+    ├── screens/
+    │   ├── BalanceScreen.tsx        # Tela inicial
+    │   └── TransactionDetailScreen.tsx  # Detalhes das transações
+    └── services/languageService.ts  # Serviço de linguagem
 ```
 
-## Tecnologias
+## 🔧 Tecnologias
 
-- React Native 0.81.0
-- TypeScript
-- React Navigation v7
+- **React Native**: Framework principal
+- **TypeScript**: Type safety
+- **Módulos Nativos**: Kotlin (Android) + Swift (iOS)
+- **Bridge Communication**: React Native ↔ Native
 
+## 🔄 Compatibilidade
+
+✅ **Deploy Semanal**: Stores (Play Store e App Store)  
+✅ **CodePush**: Atualizações OTA para funcionalidades críticas  
+✅ **Compatibilidade**: Suporte a versões anteriores  
+✅ **CI/CD**: Pipeline automatizado de build e deploy
+
+## 🚀 Melhorias Futuras
+
+- Atualizações em tempo real
+- Suporte offline
+- Notificações push
+- Analytics
