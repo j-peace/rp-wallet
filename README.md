@@ -9,6 +9,7 @@ Aplicação de carteira digital com autenticação biométrica e gerenciamento d
 - **Detalhes de Transações**: Informações completas para record-keeping
 - **Cross-Platform**: iOS e Android
 - **Módulos Nativos**: Integração com funcionalidades do dispositivo
+- **Validações Robustas**: Sistema de validação para manter confiabilidade
 
 ## 📱 Implementação da Tela Inicial
 
@@ -38,6 +39,18 @@ Aplicação de carteira digital com autenticação biométrica e gerenciamento d
 - **Cartão de Crédito**: Marca e últimos 4 dígitos (mascarados)
 - **Navegação**: Toque na transação → Tela de detalhes completa
 
+## 🛡️ Sistema de Validações
+
+✅ **Validações Frontend**: Sistema robusto para manter confiabilidade do app enquanto funcionalidades do backend estão em desenvolvimento.
+
+**Componentes**:
+- **ValidationService**: Validações básicas (números, strings, emails)
+- **ErrorHandlingService**: Tratamento de erros HTTP com mensagens amigáveis
+- **DataValidationSchemas**: Validação de dados de saldo e transações
+- **API Service**: Validação automática de todas as respostas
+
+**Benefícios**: App mais confiável, seguro e com melhor UX mesmo com dados inválidos da API.
+
 ## 🛠️ Configuração
 
 ```bash
@@ -62,7 +75,15 @@ RPWallet/
     ├── screens/
     │   ├── BalanceScreen.tsx        # Tela inicial
     │   └── TransactionDetailScreen.tsx  # Detalhes das transações
-    └── services/languageService.ts  # Serviço de linguagem
+    ├── services/
+    │   ├── api.ts                   # API com validações
+    │   ├── authService.ts           # Autenticação
+    │   ├── languageService.ts       # Serviço de linguagem
+    │   └── validation/              # Sistema de validações
+    │       ├── index.ts             # Exportações
+    │       ├── validationService.ts # Validações básicas
+    │       ├── errorHandlingService.ts # Tratamento de erros
+    │       └── dataValidationSchemas.ts # Schemas de validação
 ```
 
 ## 🔧 Tecnologias
@@ -71,13 +92,15 @@ RPWallet/
 - **TypeScript**: Type safety
 - **Módulos Nativos**: Kotlin (Android) + Swift (iOS)
 - **Bridge Communication**: React Native ↔ Native
+- **Sistema de Validação**: Validações robustas para confiabilidade
 
 ## 🔄 Compatibilidade
 
 ✅ **Deploy Semanal**: Stores (Play Store e App Store)  
 ✅ **CodePush**: Atualizações OTA para funcionalidades críticas  
 ✅ **Compatibilidade**: Suporte a versões anteriores  
-✅ **CI/CD**: Pipeline automatizado de build e deploy
+✅ **CI/CD**: Pipeline automatizado de build e deploy  
+✅ **Validações Frontend**: Sistema robusto para manter confiabilidade
 
 ## 🚀 Melhorias Futuras
 
@@ -85,3 +108,4 @@ RPWallet/
 - Suporte offline
 - Notificações push
 - Analytics
+- Validações mais avançadas (CPF, CNPJ, etc.)
