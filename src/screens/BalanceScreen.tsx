@@ -1,11 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../App';
-import { Balance, User } from '../types';
+import { Balance, User, Transaction } from '../types';
 import { authService } from '../services/authService';
 import { apiService } from '../services/api';
+import { languageService, LanguageInfo } from '../services/languageService';
 
 type NavigationProp = StackNavigationProp<RootStackParamList, 'Balance'>;
 
@@ -13,6 +22,8 @@ const BalanceScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const [balance, setBalance] = useState<Balance | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [languageInfo, setLanguageInfo] = useState<LanguageInfo | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -21,21 +32,29 @@ const BalanceScreen = () => {
 
   const loadData = async () => {
     if (loading) return;
-    
+
     setLoading(true);
-    
+
     try {
+      // Load balance
       const balanceData = await apiService.getBalance();
       setBalance(balanceData);
-      
+
+      // Load transactions
+      const transactionsData = await apiService.getTransactions();
+      setTransactions(transactionsData);
+
+      // Load language info
+      const langInfo = await languageService.getDeviceLanguage();
+      setLanguageInfo(langInfo);
+
       const mockUser: User = {
         id: '1',
         name: 'Usuário Demo',
         email: 'demo@example.com',
-        accountNumber: 'ACC123456789'
+        accountNumber: 'ACC123456789',
       };
       setUser(mockUser);
-      
     } catch (error) {
       Alert.alert('Erro', 'Não foi possível carregar os dados.');
     } finally {
@@ -65,24 +84,40 @@ const BalanceScreen = () => {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+    >
       <View style={styles.header}>
         <Text style={styles.welcomeText}>Bem-vindo,</Text>
         <Text style={styles.userName}>{user?.name || 'Usuário'}</Text>
-        <Text style={styles.accountNumber}>Conta: {user?.accountNumber || 'N/A'}</Text>
+        {languageInfo && (
+          <View style={styles.languageInfo}>
+            <Text style={styles.languageText}>
+              {languageService.getLanguageMessage(languageInfo)}
+            </Text>
+          </View>
+        )}
+        <Text style={styles.accountNumber}>
+          Conta: {user?.accountNumber || 'N/A'}
+        </Text>
       </View>
-      
+
       <View style={styles.balanceCard}>
         <Text style={styles.balanceTitle}>Saldo Disponível</Text>
         <Text style={styles.balanceAmount}>
           {balance?.currency} {balance?.balance?.toFixed(2)}
         </Text>
       </View>
-      
-      <TouchableOpacity style={styles.actionButton} onPress={handleViewTransactions}>
-        <Text style={styles.actionButtonText}>Ver Transações</Text>
+
+   
+      <TouchableOpacity
+        style={styles.actionButton}
+        onPress={handleViewTransactions}
+      >
+        <Text style={styles.actionButtonText}>Ver Todas as Transações</Text>
       </TouchableOpacity>
-      
+
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
         <Text style={styles.logoutButtonText}>Sair</Text>
       </TouchableOpacity>
@@ -171,7 +206,19 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
   },
+  languageInfo: {
+    backgroundColor: '#e8f4fd',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+    alignItems: 'center',
+  },
+  languageText: {
+    fontSize: 14,
+    color: '#2980b9',
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
 });
 
 export default BalanceScreen;
-
