@@ -1,60 +1,177 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../../App';
+import { Balance, User } from '../types';
+import { authService } from '../services/authService';
 import { apiService } from '../services/api';
-import { Balance } from '../types';
 
-export const BalanceScreen = () => {
+type NavigationProp = StackNavigationProp<RootStackParamList, 'Balance'>;
+
+const BalanceScreen = () => {
+  const navigation = useNavigation<NavigationProp>();
   const [balance, setBalance] = useState<Balance | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadBalance();
+    loadData();
   }, []);
 
-  const loadBalance = async () => {
+  const loadData = async () => {
+    if (loading) return;
+    
+    setLoading(true);
+    
     try {
-      const data = await apiService.getBalance();
-      setBalance(data);
+      const balanceData = await apiService.getBalance();
+      setBalance(balanceData);
+      
+      const mockUser: User = {
+        id: '1',
+        name: 'Usuário Demo',
+        email: 'demo@example.com',
+        accountNumber: 'ACC123456789'
+      };
+      setUser(mockUser);
+      
     } catch (error) {
-      console.error('Erro ao carregar saldo:', error);
+      Alert.alert('Erro', 'Não foi possível carregar os dados.');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error('Erro ao fazer logout:', error);
+    }
+  };
+
+  const handleViewTransactions = () => {
+    navigation.navigate('Transactions');
+  };
+
   if (loading) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color="#0000ff" />
+        <ActivityIndicator size="large" color="#2ecc71" />
+        <Text style={styles.loadingText}>Carregando...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Saldo da Conta</Text>
-      <Text style={styles.balance}>
-        {balance?.currency} {balance?.balance?.toFixed(2)}
-      </Text>
-    </View>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+      <View style={styles.header}>
+        <Text style={styles.welcomeText}>Bem-vindo,</Text>
+        <Text style={styles.userName}>{user?.name || 'Usuário'}</Text>
+        <Text style={styles.accountNumber}>Conta: {user?.accountNumber || 'N/A'}</Text>
+      </View>
+      
+      <View style={styles.balanceCard}>
+        <Text style={styles.balanceTitle}>Saldo Disponível</Text>
+        <Text style={styles.balanceAmount}>
+          {balance?.currency} {balance?.balance?.toFixed(2)}
+        </Text>
+      </View>
+      
+      <TouchableOpacity style={styles.actionButton} onPress={handleViewTransactions}>
+        <Text style={styles.actionButtonText}>Ver Transações</Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutButtonText}>Sair</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
     backgroundColor: '#f5f5f5',
   },
-  title: {
+  contentContainer: {
+    flexGrow: 1,
+    padding: 20,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 30,
+    marginTop: 20,
+  },
+  welcomeText: {
+    fontSize: 18,
+    color: '#666',
+    marginBottom: 5,
+  },
+  userName: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 20,
+    color: '#333',
+    marginBottom: 5,
   },
-  balance: {
-    fontSize: 36,
+  accountNumber: {
+    fontSize: 14,
+    color: '#999',
+  },
+  balanceCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 30,
+    alignItems: 'center',
+    marginBottom: 30,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  balanceTitle: {
+    fontSize: 18,
+    color: '#666',
+    marginBottom: 15,
+  },
+  balanceAmount: {
+    fontSize: 42,
     fontWeight: 'bold',
     color: '#2ecc71',
   },
+  actionButton: {
+    backgroundColor: '#3498db',
+    borderRadius: 12,
+    padding: 18,
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  actionButtonText: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  logoutButton: {
+    backgroundColor: '#e74c3c',
+    borderRadius: 12,
+    padding: 18,
+    alignItems: 'center',
+    marginTop: 'auto',
+  },
+  logoutButtonText: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  loadingText: {
+    marginTop: 15,
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
+  },
 });
+
+export default BalanceScreen;
+

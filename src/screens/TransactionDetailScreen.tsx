@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export const TransactionDetailScreen = () => {
+const TransactionDetailScreen = () => {
   const route = useRoute<RoutePropType>();
   const { transactionId } = route.params;
   const [transaction, setTransaction] = useState<Transaction | null>(null);
@@ -190,3 +190,5 @@ export const TransactionDetailScreen = () => {
     );
   }
 };
+
+export default TransactionDetailScreen;

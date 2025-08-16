@@ -7,7 +7,7 @@ import { Transaction, RootStackParamList } from '../types';
 
 type NavigationProp = StackNavigationProp<RootStackParamList, 'Transactions'>;
 
-export const TransactionsScreen = () => {
+const TransactionsScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +34,7 @@ export const TransactionsScreen = () => {
     >
       <View style={styles.transactionHeader}>
         <Text style={styles.transactionType}>{item.type}</Text>
-        <Text style={[styles.amount, { color: item.type === 'deposit' ? '#2ecc71' : '#e74c3c' }]}>
+        <Text style={[styles.amount, { color: item.type === 'credit' ? '#2ecc71' : '#e74c3c' }]}>
           {item.currency} {item.amount.toFixed(2)}
         </Text>
       </View>
@@ -113,3 +113,5 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
   },
 });
+
+export default TransactionsScreen;
