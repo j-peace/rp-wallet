@@ -1,145 +1,145 @@
-# RPWallet - Carteira Digital React Native
+# RPWallet - Digital Wallet React Native
 
-Aplicação de carteira digital com autenticação biométrica e gerenciamento de transações.
+Digital wallet application with biometric authentication and transaction management.
 
-## 🚀 Funcionalidades
+## 🚀 Features
 
-- **Autenticação Segura**: PIN + biometria
-- **Gerenciamento de Carteira**: Saldo e histórico de transações
-- **Detalhes de Transações**: Informações completas para record-keeping
-- **Cross-Platform**: iOS e Android
-- **Módulos Nativos**: Integração com funcionalidades do dispositivo
-- **Validações Robustas**: Sistema de validação para manter confiabilidade
+- **Secure Authentication**: PIN + biometrics
+- **Wallet Management**: Balance and transaction history
+- **Transaction Details**: Complete information for record-keeping
+- **Cross-Platform**: iOS and Android
+- **Native Modules**: Device functionality integration
+- **Robust Validations**: Validation system for reliability
 
-## 📱 Implementação da Tela Inicial
+## 📱 Home Screen Implementation
 
-### Estrutura tela
-✅ **Saldo da Carteira**: Exibição em tempo real  
-✅ **Lista de Transações**: Transações recentes  
-✅ **Idioma do Dispositivo**: Módulo nativo de linguagem  
-✅ **Cross-Platform**: Funcionalidade iOS e Android  
+### Screen Structure
+✅ **Wallet Balance**: Real-time display  
+✅ **Transaction List**: Recent transactions  
+✅ **Device Language**: Native language module  
+✅ **Cross-Platform**: iOS and Android functionality  
 
-### Implementação Técnica
+### Technical Implementation
 
-**Módulo Nativo de Linguagem**: Implementado em Kotlin para Android e Swift para iOS, retornando idioma e país do dispositivo.
+**Native Language Module**: Implemented in Kotlin for Android and Swift for iOS, returning device language and country.
 
-**Integração React Native**: Serviço TypeScript que se comunica com os módulos nativos através da ponte React Native.
+**React Native Integration**: TypeScript service that communicates with native modules through React Native bridge.
 
-**Componente da Tela Inicial**: BalanceScreen que carrega e exibe informações de idioma, saldo e transações usando React hooks.
+**Home Screen Component**: BalanceScreen that loads and displays language information, balance and transactions using React hooks.
 
-## 💳 Detalhes das Transações
+## 💳 Transaction Details
 
-### Estrutura tela
-✅ **Transaction Details**: Permite ao usuário visualizar detalhes de cada transação, incluindo informações relevantes para record-keeping preciso (ex: cartão de crédito usado na transação).
+### Screen Structure
+✅ **Transaction Details**: Allows users to view details of each transaction, including relevant information for accurate record-keeping (e.g., credit card used in transaction).
 
-### Informações Exibidas
-- **Dados Básicos**: Tipo, valor, status, descrição, data/hora
-- **Informações Financeiras**: Taxas aplicadas, moeda
-- **Contas Envolvidas**: Origem e destino com números de conta
-- **Cartão de Crédito**: Marca e últimos 4 dígitos (mascarados)
-- **Navegação**: Toque na transação → Tela de detalhes completa
+### Displayed Information
+- **Basic Data**: Type, amount, status, description, date/time
+- **Financial Information**: Applied fees, currency
+- **Involved Accounts**: Origin and destination with account numbers
+- **Credit Card**: Brand and last 4 digits (masked)
+- **Navigation**: Tap transaction → Complete details screen
 
-## 🛡️ Sistema de Validações
+## 🛡️ Validation System
 
-✅ **Validações Frontend**: Sistema robusto para manter confiabilidade do app enquanto funcionalidades do backend estão em desenvolvimento.
+✅ **Frontend Validations**: Robust system to maintain app reliability while backend features are under development.
 
-**Componentes**:
-- **ValidationService**: Validações básicas (números, strings, emails)
-- **ErrorHandlingService**: Tratamento de erros HTTP com mensagens amigáveis
-- **DataValidationSchemas**: Validação de dados de saldo e transações
-- **API Service**: Validação automática de todas as respostas
+**Components**:
+- **ValidationService**: Basic validations (numbers, strings, emails)
+- **ErrorHandlingService**: HTTP error handling with user-friendly messages
+- **DataValidationSchemas**: Balance and transaction data validation
+- **API Service**: Automatic validation of all responses
 
-**Benefícios**: App mais confiável, seguro e com melhor UX mesmo com dados inválidos da API.
+**Benefits**: More reliable, secure app with better UX even with invalid API data.
 
-## 📊 Sistema de Analytics e Traceabilidade
+## 📊 Analytics and Traceability System
 
-### ✅ **Requisito Atendido: Traceabilidade Completa para Transações Monetárias**
+### ✅ **Requirement Met: Complete Traceability for Monetary Transactions**
 
-O sistema implementa rastreamento local completo que atende ao requisito de **full traceability** para o Product Team confirmar a funcionalidade do app.
+The system implements complete local tracking that meets the **full traceability** requirement for the Product Team to confirm app functionality.
 
-#### **🎯 Rastreamento de Transações Monetárias**
-- **ID único** de cada transação
-- **Tipo** (crédito/débito) e **valor**
-- **Status** (completa, pendente, falha)
-- **Saldo antes e depois** da transação
-- **Tempo de processamento**
-- **Contexto completo** (conta, descrição, moeda)
-- **Rastreamento de erros** com códigos e mensagens
+#### **🎯 Monetary Transaction Tracking**
+- **Unique ID** for each transaction
+- **Type** (credit/debit) and **amount**
+- **Status** (complete, pending, failed)
+- **Balance before and after** transaction
+- **Processing time**
+- **Complete context** (account, description, currency)
+- **Error tracking** with codes and messages
 
-#### **🔍 Dados Rastreados para o Product Team**
-1. **Transações**: Valor, tipo, status, tempo de processamento
-2. **Performance**: Tempo de carregamento de telas e APIs
-3. **Erros**: Contexto completo, stack traces, ações do usuário
-4. **Navegação**: Fluxo do usuário entre telas
-5. **Autenticação**: Tentativas de login, configuração de PIN/biometria
-6. **Metadados**: Versão do app, plataforma, dispositivo
+#### **🔍 Data Tracked for Product Team**
+1. **Transactions**: Amount, type, status, processing time
+2. **Performance**: Screen and API loading times
+3. **Errors**: Complete context, stack traces, user actions
+4. **Navigation**: User flow between screens
+5. **Authentication**: Login attempts, PIN/biometric setup
+6. **Metadata**: App version, platform, device
 
-#### **📱 Dashboard de Analytics**
-- **Resumo Geral**: Total de eventos, transações, erros
-- **Transações**: Lista detalhada de todas as transações rastreadas
-- **Erros**: Log de erros com contexto completo
-- **Exportação**: Dados em formato JSON para análise externa
-- **Limpeza**: Remoção automática de eventos antigos
+#### **📱 Analytics Dashboard**
+- **General Summary**: Total events, transactions, errors
+- **Transactions**: Detailed list of all tracked transactions
+- **Errors**: Error log with complete context
+- **Export**: Data in JSON format for external analysis
+- **Cleanup**: Automatic removal of old events
 
-## 🛠️ Configuração
+## 🛠️ Setup
 
 ```bash
 git clone <repository-url>
 cd RPWallet
 npm install
 cd ios && pod install && cd ..
-npm run android  # ou npm run ios
+npm run android  # or npm run ios
 ```
 
-## 📊 Estrutura
+## 📊 Structure
 
 ```
 RPWallet/
 ├── android/app/src/main/java/com/rpwallet/
-│   ├── LanguageModule.kt      # Módulo nativo Android
-│   └── LanguagePackage.kt     # Registro do módulo
+│   ├── LanguageModule.kt      # Android native module
+│   └── LanguagePackage.kt     # Module registration
 ├── ios/RPWallet/
-│   ├── LanguageModule.h       # Módulo nativo iOS
-│   └── LanguageModule.m       # Implementação iOS
+│   ├── LanguageModule.h       # iOS native module
+│   └── LanguageModule.m       # iOS implementation
 └── src/
     ├── screens/
-    │   ├── BalanceScreen.tsx        # Tela inicial
-    │   └── TransactionDetailScreen.tsx  # Detalhes das transações
+    │   ├── BalanceScreen.tsx        # Home screen
+    │   └── TransactionDetailScreen.tsx  # Transaction details
     ├── services/
-    │   ├── api.ts                   # API com validações
-    │   ├── authService.ts           # Autenticação
-    │   ├── languageService.ts       # Serviço de linguagem
-    │   ├── analyticsService.ts      # Sistema de analytics
-    │   ├── analyticsConfig.ts       # Configuração analytics
-    │   └── validation/              # Sistema de validações
-    │       ├── index.ts             # Exportações
-    │       ├── validationService.ts # Validações básicas
-    │       ├── errorHandlingService.ts # Tratamento de erros
-    │       └── dataValidationSchemas.ts # Schemas de validação
+    │   ├── api.ts                   # API with validations
+    │   ├── authService.ts           # Authentication
+    │   ├── languageService.ts       # Language service
+    │   ├── analyticsService.ts      # Analytics system
+    │   ├── analyticsConfig.ts       # Analytics configuration
+    │   └── validation/              # Validation system
+    │       ├── index.ts             # Exports
+    │       ├── validationService.ts # Basic validations
+    │       ├── errorHandlingService.ts # Error handling
+    │       └── dataValidationSchemas.ts # Validation schemas
     └── components/
-        └── AnalyticsDashboard.tsx   # Dashboard de analytics
+        └── AnalyticsDashboard.tsx   # Analytics dashboard
 ```
 
-## 🔧 Tecnologias
+## 🔧 Technologies
 
-- **React Native**: Framework principal
+- **React Native**: Main framework
 - **TypeScript**: Type safety
-- **Módulos Nativos**: Kotlin (Android) + Swift (iOS)
+- **Native Modules**: Kotlin (Android) + Swift (iOS)
 - **Bridge Communication**: React Native ↔ Native
-- **Sistema de Validação**: Validações robustas para confiabilidade
-- **Sistema de Analytics**: Rastreamento local completo para transações monetárias
+- **Validation System**: Robust validations for reliability
+- **Analytics System**: Complete local tracking for monetary transactions
 
-## 🔄 Compatibilidade
+## 🔄 Compatibility
 
-✅ **Deploy Semanal**: Stores (Play Store e App Store)  
-✅ **CodePush**: Atualizações OTA para funcionalidades críticas  
-✅ **Compatibilidade**: Suporte a versões anteriores  
-✅ **CI/CD**: Pipeline automatizado de build e deploy  
-✅ **Validações Frontend**: Sistema robusto para manter confiabilidade
+✅ **Weekly Deploy**: Stores (Play Store and App Store)  
+✅ **CodePush**: OTA updates for critical features  
+✅ **Compatibility**: Backward version support  
+✅ **CI/CD**: Automated build and deploy pipeline  
+✅ **Frontend Validations**: Robust system to maintain reliability
 
-## 🚀 Melhorias Futuras
+## 🚀 Future Improvements
 
-- Atualizações em tempo real
-- Suporte offline
-- Notificações push
-- Validações mais avançadas (CPF, CNPJ, etc.)
+- Real-time updates
+- Offline support
+- Push notifications
+- Advanced validations (CPF, CNPJ, etc.)
