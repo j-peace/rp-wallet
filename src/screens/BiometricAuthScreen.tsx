@@ -11,15 +11,41 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../App';
-import { authService } from '../services/authService';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { setUser, setToken } from '../store/slices/authSlice';
+import * as Keychain from 'react-native-keychain';
 
 type NavigationProp = StackNavigationProp<RootStackParamList, 'BiometricAuth'>;
 
 const BiometricAuthScreen = () => {
   const navigation = useNavigation<NavigationProp>();
+  const dispatch = useAppDispatch();
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [showPinInput, setShowPinInput] = useState(false);
   const [pin, setPin] = useState('');
+  const [configuredPin, setConfiguredPin] = useState<string | null>(null);
+  
+  // Obtém o PIN configurado do Redux
+  const isPinSet = useAppSelector(state => state.auth.pinSet);
+
+  useEffect(() => {
+    // Recupera o PIN do Keychain quando o componente monta
+    const loadPinFromKeychain = async () => {
+      try {
+        if (isPinSet) {
+          const credentials = await Keychain.getGenericPassword();
+          
+          if (credentials && credentials.password) {
+            setConfiguredPin(credentials.password);
+          }
+        }
+      } catch (error) {
+        // Erro ao carregar PIN do Keychain
+      }
+    };
+
+    loadPinFromKeychain();
+  }, [isPinSet]);
 
   useEffect(() => {
     handleBiometricAuth();
@@ -28,8 +54,22 @@ const BiometricAuthScreen = () => {
   const handleBiometricAuth = async () => {
     setIsAuthenticating(true);
     try {
-      const success = await authService.authenticateWithBiometric();
+      // Simula autenticação biométrica
+      await new Promise<void>(resolve => setTimeout(resolve, 1000));
+      
+      // Simula sucesso da biometria
+      const success = Math.random() > 0.3; // 70% de chance de sucesso
+      
       if (success) {
+        // Simula dados do usuário
+        dispatch(setUser({
+          id: '1',
+          email: 'usuario@exemplo.com',
+          name: 'Usuário Teste',
+          phone: '+55 11 99999-9999'
+        }) as any);
+        dispatch(setToken('fake-jwt-token-' + Date.now()) as any);
+        
         navigation.replace('Balance');
       } else {
         setShowPinInput(true);
@@ -47,10 +87,30 @@ const BiometricAuthScreen = () => {
       return;
     }
 
+    // Verifica se o PIN foi configurado
+    if (!configuredPin) {
+      Alert.alert('Erro', 'PIN não foi configurado ou não foi possível carregar do Keychain. Configure o PIN primeiro.');
+      return;
+    }
+
     setIsAuthenticating(true);
     try {
-      const success = await authService.authenticateWithPin(pin);
+      // Simula verificação do PIN
+      await new Promise<void>(resolve => setTimeout(resolve, 800));
+      
+      // Verifica se o PIN digitado é igual ao configurado
+      const success = pin === configuredPin;
+      
       if (success) {
+        // Simula dados do usuário
+        dispatch(setUser({
+          id: '1',
+          email: 'usuario@exemplo.com',
+          name: 'Usuário Teste',
+          phone: '+55 11 99999-9999'
+        }) as any);
+        dispatch(setToken('fake-jwt-token-' + Date.now()) as any);
+        
         navigation.replace('Balance');
       } else {
         Alert.alert('Erro', 'PIN incorreto. Tente novamente.');

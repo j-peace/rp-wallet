@@ -3,6 +3,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { ActivityIndicator, View } from 'react-native';
 import { Text } from 'react-native-gesture-handler';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
 
 import PinSetupScreen from './src/screens/PinSetupScreen';
 import BiometricAuthScreen from './src/screens/BiometricAuthScreen';
@@ -10,8 +12,13 @@ import BalanceScreen from './src/screens/BalanceScreen';
 import TransactionsScreen from './src/screens/TransactionsScreen';
 import TransactionDetailScreen from './src/screens/TransactionDetailScreen';
 import ProtectedRoute from './src/components/ProtectedRoute';
-import { authService } from './src/services/authService';
-import { AuthState } from './src/types';
+import { store, persistor } from './src/store';
+import { useAuth, useUI } from './src/store/hooks';
+import { loginUser, logoutUser, checkBiometricAuth } from './src/store/slices/authSlice';
+import { loadSettings } from './src/store/slices/settingsSlice';
+import { fetchBalance, fetchTransactions } from './src/store/slices/walletSlice';
+import { setLoading, addToast } from './src/store/slices/uiSlice';
+import { useAppDispatch } from './src/store/hooks';
 
 export type RootStackParamList = {
   PinSetup: undefined;
@@ -23,37 +30,68 @@ export type RootStackParamList = {
 
 const Stack = createStackNavigator<RootStackParamList>();
 
-function App(): React.JSX.Element {
-  const [authState, setAuthState] = useState<AuthState>({
-    isAuthenticated: false,
-    isPinSet: false,
-    user: null,
-  });
-  const [isInitializing, setIsInitializing] = useState(true);
+// Componente que usa os hooks do Redux
+function AppContent(): React.JSX.Element {
+  const { isAuthenticated, pinSet, isLoading } = useAuth();
+  const { isLoading: uiLoading } = useUI();
+  const dispatch = useAppDispatch();
+  const [isPersistReady, setIsPersistReady] = useState(false);
 
   useEffect(() => {
-    const initializeAuth = async () => {
+    const initializeApp = async () => {
       try {
-        await authService.initialize();
-        const currentState = authService.getAuthState();
-        setAuthState(currentState);
+        // Carrega configurações
+        await dispatch(loadSettings());
+        
+        // Verifica biometria
+        await dispatch(checkBiometricAuth());
+        
+        // Se estiver autenticado, carrega dados da carteira
+        if (isAuthenticated) {
+          await dispatch(fetchBalance());
+          await dispatch(fetchTransactions());
+        }
       } catch (error) {
-        console.error('Erro ao inicializar autenticação:', error);
-      } finally {
-        setIsInitializing(false);
+        console.error('Erro ao inicializar aplicação:', error);
+        dispatch(addToast({
+          type: 'error',
+          title: 'Erro',
+          message: 'Falha ao inicializar aplicação',
+          duration: 5000,
+        }));
       }
     };
 
-    initializeAuth();
+    // Aguarda um pequeno delay para garantir que o redux-persist foi reidratado
+    const timer = setTimeout(() => {
+      initializeApp();
+      setIsPersistReady(true);
+    }, 1000);
 
-    const unsubscribe = authService.addListener((newState) => {
-      setAuthState(newState);
-    });
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, dispatch]);
 
-    return unsubscribe;
-  }, []);
+  // Determina a rota inicial baseada no estado
+  const getInitialRoute = () => {
+    if (!isPersistReady) {
+      return 'PinSetup'; // Rota padrão enquanto carrega
+    }
+    
+    if (!pinSet) {
+      return 'PinSetup';
+    }
+    
+    if (!isAuthenticated) {
+      return 'BiometricAuth';
+    }
+    
+    return 'Balance';
+  };
 
-  if (isInitializing) {
+  const initialRoute = getInitialRoute();
+
+  // Aguarda o carregamento estar pronto
+  if (isLoading || uiLoading || !isPersistReady) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color="#2ecc71" />
@@ -65,17 +103,12 @@ function App(): React.JSX.Element {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={
-          !authState.isPinSet
-            ? 'PinSetup'
-            : !authState.isAuthenticated
-            ? 'BiometricAuth'
-            : 'Balance'
-        }
+        initialRouteName={initialRoute}
         screenOptions={{
           headerShown: true,
         }}
       >
+        
         <Stack.Screen
           name="PinSetup"
           component={PinSetupScreen}
@@ -98,11 +131,11 @@ function App(): React.JSX.Element {
           name="Balance"
           options={{ 
             title: 'Saldo',
-            headerShown: authState.isAuthenticated,
+            headerShown: isAuthenticated,
           }}
         >
           {(props: any) => (
-            <ProtectedRoute isAuthenticated={authState.isAuthenticated}>
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
               <BalanceScreen {...props} />
             </ProtectedRoute>
           )}
@@ -112,11 +145,11 @@ function App(): React.JSX.Element {
           name="Transactions"
           options={{ 
             title: 'Transações',
-            headerShown: authState.isAuthenticated,
+            headerShown: isAuthenticated,
           }}
         >
           {(props: any) => (
-            <ProtectedRoute isAuthenticated={authState.isAuthenticated}>
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
               <TransactionsScreen {...props} />
             </ProtectedRoute>
           )}
@@ -126,17 +159,36 @@ function App(): React.JSX.Element {
           name="TransactionDetail"
           options={{ 
             title: 'Detalhes',
-            headerShown: authState.isAuthenticated,
+            headerShown: isAuthenticated,
           }}
         >
           {(props: any) => (
-            <ProtectedRoute isAuthenticated={authState.isAuthenticated}>
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
               <TransactionDetailScreen {...props} />
             </ProtectedRoute>
           )}
         </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+// Componente principal que envolve tudo com o Provider do Redux
+function App(): React.JSX.Element {
+  return (
+    <Provider store={store}>
+      <PersistGate 
+        loading={
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <ActivityIndicator size="large" color="#2ecc71" />
+            <Text>Carregando persistência...</Text>
+          </View>
+        } 
+        persistor={persistor}
+      >
+        <AppContent />
+      </PersistGate>
+    </Provider>
   );
 }
 

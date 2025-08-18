@@ -12,7 +12,8 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../App';
 import { Balance, User, Transaction } from '../types';
-import { authService } from '../services/authService';
+import { useAppDispatch } from '../store/hooks';
+import { logoutUser } from '../store/slices/authSlice';
 import { apiService } from '../services/api';
 import { languageService, LanguageInfo } from '../services/languageService';
 import { analyticsService } from '../services/analyticsService';
@@ -21,6 +22,7 @@ type NavigationProp = StackNavigationProp<RootStackParamList, 'Balance'>;
 
 const BalanceScreen = () => {
   const navigation = useNavigation<NavigationProp>();
+  const dispatch = useAppDispatch();
   const [balance, setBalance] = useState<Balance | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -69,11 +71,33 @@ const BalanceScreen = () => {
   };
 
   const handleLogout = async () => {
-    try {
-      await authService.logout();
-    } catch (error) {
-      console.error('Erro ao fazer logout:', error);
-    }
+    Alert.alert(
+      'Confirmar Logout',
+      'Tem certeza que deseja sair?',
+      [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+        },
+        {
+          text: 'Sair',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await dispatch(logoutUser());
+              
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'BiometricAuth' }],
+              });
+            } catch (error) {
+              console.error('❌ ERRO NO LOGOUT:', error);
+              Alert.alert('Erro', 'Não foi possível fazer logout. Tente novamente.');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleViewTransactions = () => {
